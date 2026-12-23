@@ -7,6 +7,7 @@ import QrScanner from '../components/QrScanner.vue'
 import StaffManager from '../components/StaffManager.vue'
 import MetricsEntry from '../components/MetricsEntry.vue'
 import PlanManager from '../components/PlanManager.vue'
+import ClassManager from '../components/ClassManager.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import { api } from '../api'
 import { fmtDate, statusLabel, vnd } from '../format'
@@ -18,7 +19,7 @@ interface CheckResult { ok: boolean; duplicate?: boolean; message: string; membe
 
 const auth = useAuth()
 const router = useRouter()
-const tab = ref<'checkin' | 'pay' | 'metrics' | 'plans' | 'stats' | 'staff'>('checkin')
+const tab = ref<'checkin' | 'pay' | 'metrics' | 'plans' | 'classes' | 'stats' | 'staff'>('checkin')
 const isAdmin = auth.user?.role === 'admin'
 const code = ref('')
 const result = ref<CheckResult | null>(null)
@@ -72,7 +73,7 @@ search()
       <span class="sp"></span>
       <button class="round" aria-label="Đăng xuất" @click="out"><AppIcon name="logout" :size="20" /></button>
     </header>
-    <div class="seg"><button :class="{ on: tab === 'checkin' }" @click="tab = 'checkin'">Check-in</button><button :class="{ on: tab === 'pay' }" @click="tab = 'pay'">Thu phí</button><button :class="{ on: tab === 'metrics' }" @click="tab = 'metrics'">Chỉ số</button><button v-if="isAdmin" :class="{ on: tab === 'plans' }" @click="tab = 'plans'">Gói tập</button><button v-if="isAdmin" :class="{ on: tab === 'stats' }" @click="tab = 'stats'">Thống kê</button><button v-if="isAdmin" :class="{ on: tab === 'staff' }" @click="tab = 'staff'">Nhân sự</button></div>
+    <div class="seg scr"><button :class="{ on: tab === 'checkin' }" @click="tab = 'checkin'">Check-in</button><button :class="{ on: tab === 'pay' }" @click="tab = 'pay'">Thu phí</button><button :class="{ on: tab === 'metrics' }" @click="tab = 'metrics'">Chỉ số</button><button v-if="isAdmin" :class="{ on: tab === 'plans' }" @click="tab = 'plans'">Gói tập</button><button v-if="isAdmin" :class="{ on: tab === 'classes' }" @click="tab = 'classes'">Lớp tập</button><button v-if="isAdmin" :class="{ on: tab === 'stats' }" @click="tab = 'stats'">Thống kê</button><button v-if="isAdmin" :class="{ on: tab === 'staff' }" @click="tab = 'staff'">Nhân sự</button></div>
 
     <BottomSheet :open="scanning" title="Quét mã QR hội viên" @close="scanning = false">
       <QrScanner v-if="scanning" @scan="onScan" />
@@ -103,6 +104,7 @@ search()
 
     <MetricsEntry v-else-if="tab === 'metrics'" />
     <PlanManager v-else-if="tab === 'plans'" />
+    <ClassManager v-else-if="tab === 'classes'" />
     <StatsPanel v-else-if="tab === 'stats'" />
     <StaffManager v-else-if="tab === 'staff'" />
 
@@ -131,4 +133,8 @@ search()
 .avatar.sm { width: 40px; height: 40px; font-size: 15px; }
 .st { margin: 10px 0; font-size: 12px; color: var(--muted); }
 .due { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: var(--warn-bg); font-size: 13px; }
+
+.seg.scr { overflow-x: auto; scrollbar-width: none; }
+.seg.scr::-webkit-scrollbar { display: none; }
+.seg.scr button { flex: 0 0 auto; padding: 0 14px; }
 </style>

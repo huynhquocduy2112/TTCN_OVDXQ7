@@ -42,13 +42,14 @@ class AuthController extends Controller
         });
     }
 
-    // Hội viên đăng nhập bằng số điện thoại (bản demo theo thiết kế Figma, khi triển khai thật cần OTP).
+    // Hội viên đăng nhập bằng số điện thoại và mã OTP (OTP_REQUIRED=false thì chỉ cần số điện thoại).
     // Nhân viên (admin, lễ tân, PT) bắt buộc nhập thêm mật khẩu.
     public function login(Request $request)
     {
         $data = $request->validate([
             'phone' => ['required', 'string'],
             'password' => ['nullable', 'string'],
+            'otp' => ['nullable', 'string', 'max:10'],
         ], ['phone.required' => 'Vui lòng nhập số điện thoại']);
 
         $user = User::where('phone', $data['phone'])->first();
@@ -62,6 +63,14 @@ class AuthController extends Controller
             }
             if (! $user->password || ! Hash::check($data['password'], $user->password)) {
                 return response()->json(['message' => 'Mật khẩu không đúng', 'needs_password' => true], 422);
+            }
+        } elseif (OtpController::required()) {
+            // Hội viên: xác thực bằng mã OTP gửi về số điện thoại
+            if (empty($data['otp'])) {
+                return response()->json(array_merge(['needs_otp' => true], OtpController::issue($user->phone)), 422);
+            }
+            if ($err = OtpController::verify($user->phone, $data['otp'])) {
+                return response()->json(['message' => $err, 'needs_otp' => true], 422);
             }
         }
 

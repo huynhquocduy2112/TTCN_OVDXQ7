@@ -51,8 +51,8 @@ export const useAuth = defineStore('auth', () => {
     loaded.value = true
   }
 
-  async function login(phone: string, password?: string) {
-    const d = await api<{ token: string }>('/login', { method: 'POST', body: { phone, password: password || undefined } })
+  async function login(phone: string, password?: string, otp?: string) {
+    const d = await api<{ token: string }>('/login', { method: 'POST', body: { phone, password: password || undefined, otp: otp || undefined } })
     setToken(d.token)
     await load()
   }

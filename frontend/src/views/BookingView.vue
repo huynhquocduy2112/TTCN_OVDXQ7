@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
+import ClassList from '../components/ClassList.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import { api } from '../api'
 import { useAuth } from '../stores/auth'
@@ -129,6 +130,7 @@ const reasonText = (s: Slot) => (s.reason === 'full' ? 'Đã kín' : s.reason ==
         {{ slot && trainer ? `Đặt ${slot} · ${trainer.name}` : 'Chọn giờ để đặt lịch' }}
       </button>
       <p class="rule">Mỗi buổi 60 phút, trừ 1 buổi PT trong gói. Hủy trước giờ tập ít nhất 12 giờ sẽ được hoàn lại buổi; hủy muộn hơn thì mất buổi.</p>
+      <ClassList />
     </template>
 
     <BottomSheet :open="!!cancelTarget" title="Hủy lịch PT?" @close="cancelTarget = null">

@@ -5,6 +5,8 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MetricController;
+use App\Http\Controllers\ClassController;
+use App\Http\Controllers\OtpController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PlanController;
@@ -13,6 +15,7 @@ use App\Http\Controllers\StatsController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
+Route::post('/otp/request', [OtpController::class, 'request'])->middleware('throttle:5,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -52,6 +55,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/trainer/availability', [BookingController::class, 'saveAvailability']);
     Route::get('/trainer/bookings', [BookingController::class, 'trainerSchedule']);
 
+    Route::get('/classes/sessions', [ClassController::class, 'sessions']);
+    Route::post('/classes/sessions/{session}/register', [ClassController::class, 'register']);
+    Route::post('/classes/sessions/{session}/cancel', [ClassController::class, 'cancelRegistration']);
+    Route::get('/classes', [ClassController::class, 'index']);
+    Route::post('/classes', [ClassController::class, 'store']);
+    Route::put('/classes/{gymClass}', [ClassController::class, 'update']);
+    Route::post('/classes/{gymClass}/sessions', [ClassController::class, 'addSession']);
+    Route::delete('/classes/sessions/{session}', [ClassController::class, 'cancelSession']);
     Route::get('/trainers', [BookingController::class, 'trainers']);
     Route::get('/trainers/{trainer}/slots', [BookingController::class, 'slots']);
     Route::get('/my/notifications', [NotificationController::class, 'mine']);

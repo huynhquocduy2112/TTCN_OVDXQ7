@@ -169,6 +169,11 @@ class MembershipController extends Controller
                 $membership->increment('pt_sessions_left', $inFreeze->count());
             }
 
+            // BR03: đăng ký lớp nhóm có giờ học trong kỳ bảo lưu cũng tự hủy
+            \App\Models\ClassRegistration::where('member_id', $membership->member_id)->where('status', 'registered')
+                ->whereHas('session', fn ($q) => $q->where('start_at', '>=', now())->where('start_at', '<', $today->copy()->addDays($days)->endOfDay()))
+                ->update(['status' => 'cancelled', 'cancelled_at' => now()]);
+
             // Gói xếp hàng phía sau cũng dời tương ứng
             Membership::where('member_id', $membership->member_id)->where('status', 'queued')->get()->each(function ($q) use ($days) {
                 $q->update([
